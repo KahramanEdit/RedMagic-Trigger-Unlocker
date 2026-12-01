@@ -8,6 +8,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
+[![Version](https://img.shields.io/badge/Version-1.1.0-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -20,31 +21,40 @@
 
 It unlocks and/or widens selected, **code-verified** limits and locks in Nubia's game stack:
 
+- Game-specific TGK (shoulder-key) mode locks — **new in v1.1**
+- Rapid Fire (multi-click) speed — **new in v1.1**
+- AI Trigger per-app unlock — **new in v1.1**
+- ZTE feature-flag force-enable — **new in v1.1**
+- Macro trigger interval — **new in v1.1**
 - Gyro sensitivity multiplier (system server)
 - Mouse sensitivity range (KeyMapCenter)
-- App time / sleep-mode locks (GameSpace) — *experimental*
+- App time / sleep-mode locks (GameSpace)
 - Statusbar / navigation-bar game bans (GameSpace)
-- Macro interval / accuracy UI limits (GamePluginTrigger) — *experimental*
 
-Every active feature is toggled individually from the built-in UI. A **Notlar (Notes)** screen inside the app documents every proof source, eliminated feature and user decision.
+Every feature is toggled individually. A **Notlar (Notes)** screen documents every proof source, eliminated feature and user decision.
 
 ---
 
 ## 🔄 Version
 
-**Version:** `1.0.0 — First Release`
+**Version:** `1.1.0 — TGK / Rapid-Fire / AI Trigger Unlock`
 
 ### Release Notes
 
 ```text
-+ B  Gyro sensitivity multiplier (system_server, LcdTouchCtrl)
-+ C  Mouse sensitivity max-range expansion (KeyMapCenter)
-+ D  Time / sleep-mode lock removal — EXPERIMENTAL
-+ E  Statusbar / navigation-bar game ban disable
-+ F  Macro interval / accuracy range expansion — EXPERIMENTAL
-+ G  Profile / map count — PASSIVE (consumer proof pending)
-= Notes screen with full evidence log
-- F1 Touch sampling 960→1920: dropped (driver cap proven by live test)
++ H      Unlock all game-specific TGK modes (PUBG Macro + Rapid Fire already)
++ H-Hiz  2x Rapid Fire (multi-click) speed
++ H-AI   Force-enable AI Trigger for any app
++ H-Flag Force-enable ZTE feature flags (TouchGameKey / AI Trigger)
++ H-Makro 2x faster macro trigger interval
+= Notes screen expanded with full reverse-engineering proof log
+= Scope now includes cn.nubia.gameassist (required for AI/flag hooks)
+
+-- Investigated & eliminated (proven absent):
+   - Country / region based locks      -> NOT in code
+   - Model / hardware based locks      -> NOT in code
+   - Remote AI model dependency        -> NOT in code (local aiagent)
+   - Touch sampling 960->1920          -> impossible (driver cap, live-test proven)
 ```
 
 ---
@@ -67,29 +77,51 @@ Most "unlock" efforts fail because they patch random `static final` fields that 
 
 | Code | Feature | Hook target | Proof source |
 |---|---|---|---|
-| **B** | Gyro sensitivity ×multiplier | `com.android.server.redmagic.game.LcdTouchCtrl.setNodeStrVal` (gyro_x/gyro_y) | `LcdTouchCtrl.java:103-105`, `:536-539` → node ×multiplier |
-| **C** | Mouse sensitivity max expand | `cn.nubia.keymousemap.ui.GeneralSettingsPanel.onFinishInflate` → `mMouseSensitivityBar.setMax` | `GeneralSettingsPanel.java:258-260` |
-| **D** | Time/sleep lock removal | `cn.nubia.gamecenter.settings.applearning.AppTimeLockHelper.getLimitedLockedStatusAppList` → return `false` | `AppTimeLockHelper.smali:59-65` |
-| **E** | Statusbar/nav ban off | `android.provider.Settings$Global.getInt` → force `0` for the two ban keys | `OwlSysHelper.smali:1067-1077` |
-| **F** | Macro interval/accuracy expand | `com.zte.game.plugintrigger.client.views.EditPolicyView.initView` → hammer inline values | `EditPolicyView.smali:712-726`, `:3775/:3851/:3881` |
+| **B** | Gyro sensitivity ×multiplier | `LcdTouchCtrl.setNodeStrVal` (gyro_x/gyro_y) | `LcdTouchCtrl.java:103-105`, `:536-539` |
+| **C** | Mouse sensitivity max expand | `GeneralSettingsPanel.onFinishInflate` → `setMax` | `GeneralSettingsPanel.java:258-260` |
+| **D** | Time/sleep lock removal | `AppTimeLockHelper.getLimitedLockedStatusAppList` → `false` | `AppTimeLockHelper.smali:59-65` |
+| **E** | Statusbar/nav ban off | `Settings$Global.getInt` → `0` | `OwlSysHelper.smali:1067-1077` |
+| **F** | Macro interval/accuracy expand | `EditPolicyView.initView` | `EditPolicyView.smali:712-726` |
+| **H** | Unlock all TGK game locks | `TgkHelper.getTgkDisableOpt` → `0` + `disableTgkFunction` → `false` | `TgkHelper.smali:7297` (bitmask), `:2582` |
+| **H-Hiz** | Rapid Fire ×2 | `InputManagerProxy.setTgkRapidFireCount(count×2)` | `TgkHelper.smali:12714` |
+| **H-AI** | AI Trigger any app | `AITriggerTile.isAppEnable` → `true` | `AITriggerTile.smali:669` |
+| **H-Flag** | ZTE feature force-on | `ZteFeatureWrapper.getBoolean` → `true` | `ZteFeatureWrapper.smali`, `FeatureMethod` → `com.zte.feature.Feature` |
+| **H-Makro** | Macro trigger interval ×2 | `EditPolicyView.mPolicyInterval` → `1` | `plugin_trigger_editpolicy_view.xml` (`min=2 max=60`) |
 
-### B. Passive / pending
+### B. TGK disable bitmask (decoded)
 
-| Code | Feature | Reason |
+`TgkHelper.getTgkDisableOpt(pkg)` returns a bitmask per game:
+
+| Bit | Value | Disabled feature |
 |---|---|---|
-| **G** | Profile/map count (6→12, 10→20) | Constant is proven, but the **consumer line is not yet shown**; kept passive until proven. |
+| `0x01` | 1 | Single tap |
+| `0x04` | 4 | Up/down (dual) |
+| `0x08` | 8 | Move vision |
+| `0x10` | 16 | Link / **Macro** |
+| `0x20` | 32 | Long press |
+| `0x40` | 64 | **Multi-clicks (Rapid Fire)** |
 
-### C. Eliminated (proven wrong or impossible)
-
-| Code | Claim | Proof it was dropped |
+| Game | Package | Mask |
 |---|---|---|
-| **F1** | Touch sampling 960→1920 | Live test: `echo 5 > tp_report_rate` → node stayed `4`. Driver max = **960** (`mTpRates: 120→0 … 960→4`) |
-| **F2/F3** | TouchSen / TouchFollow expansion | Map-based, acceptance range unproven |
-| **T3** | `MAX_RATE=5` as trigger speed | Actually `VolumeView` (audio widget) |
-| **T7** | `MAX_LINE_NUM=2` as trigger lines | Actually `BaseSinkTitleBehavior` (UI) |
-| **T8** | `CIRCLE_INTERVAL=160` as rotation | Actually `ProgressDrawable` (drawing) |
-| **K5** | `MIN_POINTER_SPEED=-7` | User dropped it (marginal) |
-| **A/F8** | FPS 60→120 | User dropped it ("manual"); `ro.*` prop is read-only |
+| CrossFire | `com.tencent.tmgp.cf` | `0x40` (rapid fire off) |
+| 王者荣耀/HOK | `com.tencent.tmgp.sgame`, `...sgameGlobal`, `...sgamece` | `0x14` (macro + long press off) |
+| **PUBG (all)** | `pubgmhd`, `com.tencent.ig`, `iglite`, `krmobile`, `vng`, `rekoo`, `imobile`, `projectg` | **`0x50`** (macro + rapid fire off) |
+| Delta Force | `com.tencent.tmgp.dfm`, `com.garena.game.df`, `com.proxima.dfm` | partial |
+
+The `H` toggle forces `getTgkDisableOpt` → `0`, re-enabling all modes for every game.
+
+### C. Eliminated / proven absent
+
+| Item | Verdict |
+|---|---|
+| Touch sampling 960→1920 | ❌ impossible — `mTpRates` max `960→4`, live test `echo 5` rejected |
+| TouchSen / TouchFollow expansion | ⚠️ map-based, range unproven |
+| `MAX_RATE=5` as trigger speed | ❌ actually `VolumeView` (audio) |
+| Country / region based locks | ❌ absent — no `isChina/region/mcc/mnc/simCountry` in code |
+| Model / hardware based locks | ❌ absent — TGK masks are package-based, not model-based |
+| Remote AI model dependency | ❌ absent — `aiagent` is fully local (`GameAgentService`) |
+| `MIN_POINTER_SPEED=-7` | 🗑️ dropped (marginal) |
+| FPS 60→120 (`game_default_frame_rate_override`) | 🗑️ user choice (manual); `ro.*` read-only |
 
 ---
 
@@ -97,11 +129,11 @@ Most "unlock" efforts fail because they patch random `static final` fields that 
 
 | Feature | Description |
 |---|---|
-| **Toggle-based UI** | Every hook is switchable individually — no forced/global patch |
-| **Slider multipliers** | Gyro & mouse use stepped sliders (1.0× → 5.0×, 0.5 steps) |
-| **Notlar (Notes) screen** | In-app, selectable, full evidence log + eliminated items + user decisions |
-| **Zero native blobs** | Pure Java/Xposed; minimal ~25 KB signed APK |
-| **Scope pre-suggested** | Module suggests its 4 scope packages via `xposedscope` meta-data (user-editable) |
+| **Toggle-based UI** | Every hook switchable individually |
+| **Slider multipliers** | Gyro & mouse use stepped sliders (1.0× → 5.0×) |
+| **Notlar (Notes) screen** | In-app selectable evidence log |
+| **Zero native blobs** | Pure Java/Xposed, ~29 KB signed APK |
+| **Scope pre-suggested** | `xposedscope` meta-data (user-editable) |
 
 ---
 
@@ -116,13 +148,14 @@ su -c "pm install -r /sdcard/Download/TriggerUnlocker.apk"
 In **LSPosed Manager**:
 
 1. Enable **Trigger Unlocker**.
-2. Select the **recommended scope** (or add manually):
+2. Select **recommended scope** (or add manually):
    - **System Framework** (`android` / `system_server`)
    - **GameSpace** (`cn.nubia.gamelauncher`)
    - **KeyMapCenter** (`cn.nubia.keymapcenter`)
    - **GamePluginTrigger** (`com.zte.game.plugintrigger`)
-3. Set sliders/toggles in the app.
-4. **Reboot** (required for scope/hook load).
+   - **GameAssist** (`cn.nubia.gameassist`) ← required for H-AI / H-Flag
+3. Set toggles in the app.
+4. **Reboot** (required).
 
 ### 2. Verify
 
@@ -138,12 +171,12 @@ su -c "logcat -d | grep '\[TU\]'"
 TriggerUnlocker/
 ├── AndroidManifest.xml
 ├── src/com/redmagic/triggerunlocker/
-│   ├── MainActivity.java        # Toggle/slider UI + Notes screen
-│   └── HookMain.java            # Xposed hooks (B,C,D,E,F; G passive)
+│   ├── MainActivity.java        # Toggle/slider UI + Notes
+│   └── HookMain.java            # All Xposed hooks
 ├── assets/
-│   ├── xposed_init              # Entry-point class
-│   └── notes.txt                # Evidence log shown in-app
-└── final_build.sh               # Termux ARM64 aapt2 + r8/D8 + apksigner build
+│   ├── xposed_init
+│   └── notes.txt
+└── final_build.sh               # Termux ARM64 aapt2 + r8/D8 + apksigner
 ```
 
 ---
@@ -163,12 +196,18 @@ Toolchain: Termux ARM64 · OpenJDK 21 · aapt2 · r8/D8 · apksigner
 
 **Use at your own risk.**
 
-The developer accepts **NO responsibility** for bootloops, broken system apps, lost data, voided warranties, or other consequences. Hooks D and F are explicitly marked **experimental** because their full runtime consumer chain was not fully proven before wiring. Always keep a working module-disable method (e.g., LSPosed manager or `/data/adb/modules` safe mode) available.
+The developer accepts **NO responsibility** for bootloops, broken system apps, lost data, voided warranties, bans in anti-cheat games, or other consequences. Hooks D, F and the rapid-fire / macro unlocks are explicitly **experimental** because their full runtime consumer chain was not fully proven before wiring. Always keep a working module-disable method available.
+
+> ⚠️ **Anti-cheat warning:** Forcing macro / rapid-fire / AI-trigger into games that disable them may trigger anti-cheat detection and result in account bans. Use responsibly.
 
 ---
 
-> 🇹🇷✍️ **Note from the author:** *In my country, a $5 API subscription is not cheap given the purchasing power. I spent that $5 to build this app. Enjoy it.*
+> 🇹🇷✍️ **Note from the author:** *In my country, a $10 API subscription is not cheap given the purchasing power. I spent that $10 to build this app. Enjoy it.*
 
 **Author:** Clenix / Kahraman ([KahramanEdit](https://github.com/KahramanEdit))
 *Built on-device in Termux ARM64*
+
+**Repository:** https://github.com/KahramanEdit/RedMagic-Trigger-Unlocker
+MDEOF
+echo "v1.1 README yazildi:"; ls -l /sdcard/Download/README_TriggerUnlocker_v1.1.md
 ```
