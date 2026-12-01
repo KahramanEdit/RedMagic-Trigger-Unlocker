@@ -2,6 +2,16 @@
 
 # 🎮 RedMagic Trigger Unlocker
 
+> [!WARNING]
+> **🇹🇷 Important Note from the Author — Future Development & Economic Reality**
+> 
+> I started developing this project with a **$5** API budget, and when that fell short, I had to push it to **$10** just to finish and polish this release.
+> 
+> Unfortunately, I currently have **no active source of income**. Even for someone earning a regular wage in Turkey, current purchasing power and inflation make foreign-currency expenses extremely heavy: **$10 (~510–530 TRY)** equals nearly **1.9% of the entire monthly minimum wage (28,075 TRY)**—almost half a full day of minimum-wage labor just for a small API credit.
+> 
+> Because funding development out-of-pocket under these conditions is unsustainable, **I will be developing and releasing apps very rarely from now on unless DeepSeek becomes free again.** Thank you for your understanding and support—enjoy the module!
+
+
 **Evidence-based trigger / sensitivity / lock remover LSPosed module for RedMagic 11 Pro**
 
 [![Android](https://img.shields.io/badge/Android-16-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#)
