@@ -220,6 +220,3 @@ The developer accepts **NO responsibility** for bootloops, broken system apps, l
 *Built on-device in Termux ARM64*
 
 **Repository:** https://github.com/KahramanEdit/RedMagic-Trigger-Unlocker
-MDEOF
-echo "v1.1 README yazildi:"; ls -l /sdcard/Download/README_TriggerUnlocker_v1.1.md
-```
