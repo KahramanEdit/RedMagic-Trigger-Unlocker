@@ -8,7 +8,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
-[![Version](https://img.shields.io/badge/Version-1.5.0-8A2BE2?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.5.1-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -37,34 +37,37 @@ Every feature is toggled individually. A **Notlar (Notes)** screen documents eve
 
 ## 🔄 Version
 
-**Version:** `1.5.0 — Deeper Gates + New UI`
+**Version:** `1.5.1 — Deeper Gates + New UI (hook cleanup)`
 
-### Release Notes (v1.5.0)
+### Release Notes (v1.5.1)
 
 ```text
-+ 9 new gate hooks (all verified against the live device binaries)
++ Cleanup only — no behaviour change
+- removed duplicate hook blocks in hookTgkDisable ($5, $6, $106, $107, $108, $112)
+- removed the second hookTgkDisableOptReturnZero call in handleLoadPackage (cond_4b)
+- deleted unused callback classes HookMain$5/$6/$106/$107/$108/$112
+- hook calls: 51 -> 45, no duplicate targets
+= verified: 45 hook signatures vs device dex dumps (all OK), 50 classes pass ART -Xverify:all
+```
+
+<details><summary>v1.5.0 notes</summary>
+
+```text
++ 9 new gate hooks
    - GameSpace: PerformanceUtils.isSupportGyroSen(Context)        -> true
    - GameSpace: GameWhiteList.isSupportGame(String)               -> true  (aim helper whitelist)
-   - GameSpace: CustomPerfProfileManager.getIdleSerial()          -> finds free serial up to 63
+   - GameSpace: CustomPerfProfileManager.getIdleSerial()          -> free serial up to 63
    - system_server: LcdTouchCtrl.hasGyroSenFun(String)            -> true  (gyro slider in every game)
-   - plugintrigger: EditPolicyView$3.onClick                       -> action limit (2) removed
-   - gamehelpmodule: PageViewAdapter.onClick                       -> macro select limit (4) removed
+   - plugintrigger: EditPolicyView$3.onClick                      -> action limit (2) removed
+   - gamehelpmodule: PageViewAdapter.onClick                      -> macro select limit (4) removed
    - gameassist: PluginConfig.isPluginEnable(Context,String[,String]) -> true
    - gameassist: ShaderDataMgr.isCurPkgEnable()                   -> true
    - gameassist: GameRatioDataMgr.isEnable(String)                -> true
-
-+ Rapid Fire multiplier is a slider again (rf_mult, 1.0x - 5.0x, default 2.0x)
-+ Brand new modern dark UI: cards, section headers, custom slider/switch rows,
-  accent gradient button. New classes: MainActivity + SkL / SwL / BtnL listeners.
-
-- Investigated and dropped (proven impossible / not a lock):
-   - gyro slider above 200            -> driver clamps the node at 200 (live test)
-   - touch sample rate above 960 Hz   -> tp_report_rate caps at 4 (960)
-   - rapid-fire tiers above 10        -> getUpdateFireCount clamps at 10 -> use rf_mult
-   - overclock (dock2) gate           -> /sys/kernel/usb_enhance/dock2_detection absent
-   - macro loop count / TGK case count -> not locks (unlimited mode / default preset names)
-   - macro point count                -> constant lives only in androidx
++ Rapid Fire multiplier slider (rf_mult, 1.0x - 5.0x)
++ New modern dark UI (cards, section headers, custom rows)
 ```
+
+</details>
 
 ---
 
