@@ -8,7 +8,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
-[![Version](https://img.shields.io/badge/Version-1.4.0-8A2BE2?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.5.0-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -37,40 +37,33 @@ Every feature is toggled individually. A **Notlar (Notes)** screen documents eve
 
 ## 🔄 Version
 
-**Version:** `1.4.0 — Macro Engine Unlocked`
+**Version:** `1.5.0 — Deeper Gates + New UI`
 
-### Release Notes (v1.4.0)
+### Release Notes (v1.5.0)
 
 ```text
-+ Macro menu finally opens (root cause found & fixed)
-   - Macro engine lives in cn.nubia.gamehelpmodule (recordmotion provider),
-     NOT in plugintrigger/gamelauncher. Package added to xposedscope.
-+ 7 new hooks inside cn.nubia.gamehelpmodule:
-   - PackageUtils.isBlackPackageName(String)        -> false
-   - DbHelper.isPackageCanUseMacro(String)          -> true
-   - DbHelper.macroCanUse()                         -> true
-   - DbHelper.getSpeedModeValue()                   -> true
-   - GameHelperApplication.isInterceptRemoteCall()  -> false
-   - MacroSwitch.isMacroEnable()                    -> true
-   - GameMotionHelperManager.isMacroEnable()        -> true
-+ 4 new gate hooks in GameSpace:
-   - TgkHelper.getTgkMainSwState(ContentResolver,String) -> true  (per-game "grey" gate)
-   - TgkHelper.isDefaultTgkEnableGame(String)            -> true
-   - PluginConfig.getBlackList(Context,String)           -> empty
-   - PluginConfig.isPluginEnable(Context,String,String,Z)-> true
-+ 3 new macro gate hooks in plugintrigger / keymapcenter:
-   - PluginsController.isMacroEnable(String)             -> true
-   - BlacklistUtils.isDisableMacro(String)               -> false  (PUBG / DFM / KiHan)
-   - BlacklistUtils.isDisableStopwatch(String)           -> false
-   - OneKeyLinkHelper.isMacroEnable(Context,String)      -> true
-   - PolicyManager.getLegalRangeValue(J,J,J)             -> args[0] (1 s interval allowed)
-+ Rapid Fire speed is now a slider (rf_mult 1.0x - 5.0x, default 2.0x) instead of 2x switch
-= Fixed ART VerifyError in $108 / $112 / $114 (setBooleanField was given a Boolean object)
-= Fixed $106 (void method called setResult), $109 (getTgkLinkCaseState 5 params, not 6)
-= Removed dead PackageUtils hooks (class does not exist in GameSpace anymore)
-= Fixed $10 EditPolicyView (seekbar progress now set too, values were read back on save)
-= Preference switches are real again (they were compiled to constant true)
-= Fixed Rapid Fire log crash in $7
++ 9 new gate hooks (all verified against the live device binaries)
+   - GameSpace: PerformanceUtils.isSupportGyroSen(Context)        -> true
+   - GameSpace: GameWhiteList.isSupportGame(String)               -> true  (aim helper whitelist)
+   - GameSpace: CustomPerfProfileManager.getIdleSerial()          -> finds free serial up to 63
+   - system_server: LcdTouchCtrl.hasGyroSenFun(String)            -> true  (gyro slider in every game)
+   - plugintrigger: EditPolicyView$3.onClick                       -> action limit (2) removed
+   - gamehelpmodule: PageViewAdapter.onClick                       -> macro select limit (4) removed
+   - gameassist: PluginConfig.isPluginEnable(Context,String[,String]) -> true
+   - gameassist: ShaderDataMgr.isCurPkgEnable()                   -> true
+   - gameassist: GameRatioDataMgr.isEnable(String)                -> true
+
++ Rapid Fire multiplier is a slider again (rf_mult, 1.0x - 5.0x, default 2.0x)
++ Brand new modern dark UI: cards, section headers, custom slider/switch rows,
+  accent gradient button. New classes: MainActivity + SkL / SwL / BtnL listeners.
+
+- Investigated and dropped (proven impossible / not a lock):
+   - gyro slider above 200            -> driver clamps the node at 200 (live test)
+   - touch sample rate above 960 Hz   -> tp_report_rate caps at 4 (960)
+   - rapid-fire tiers above 10        -> getUpdateFireCount clamps at 10 -> use rf_mult
+   - overclock (dock2) gate           -> /sys/kernel/usb_enhance/dock2_detection absent
+   - macro loop count / TGK case count -> not locks (unlimited mode / default preset names)
+   - macro point count                -> constant lives only in androidx
 ```
 
 ---
