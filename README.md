@@ -20,7 +20,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
-[![Version](https://img.shields.io/badge/Version-1.1.0-8A2BE2?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.4.0-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -49,24 +49,40 @@ Every feature is toggled individually. A **Notlar (Notes)** screen documents eve
 
 ## 🔄 Version
 
-**Version:** `1.1.0 — TGK / Rapid-Fire / AI Trigger Unlock`
+**Version:** `1.4.0 — Macro Engine Unlocked`
 
-### Release Notes
+### Release Notes (v1.4.0)
 
 ```text
-+ H      Unlock all game-specific TGK modes (PUBG Macro + Rapid Fire already)
-+ H-Hiz  2x Rapid Fire (multi-click) speed
-+ H-AI   Force-enable AI Trigger for any app
-+ H-Flag Force-enable ZTE feature flags (TouchGameKey / AI Trigger)
-+ H-Makro 2x faster macro trigger interval
-= Notes screen expanded with full reverse-engineering proof log
-= Scope now includes cn.nubia.gameassist (required for AI/flag hooks)
-
--- Investigated & eliminated (proven absent):
-   - Country / region based locks      -> NOT in code
-   - Model / hardware based locks      -> NOT in code
-   - Remote AI model dependency        -> NOT in code (local aiagent)
-   - Touch sampling 960->1920          -> impossible (driver cap, live-test proven)
++ Macro menu finally opens (root cause found & fixed)
+   - Macro engine lives in cn.nubia.gamehelpmodule (recordmotion provider),
+     NOT in plugintrigger/gamelauncher. Package added to xposedscope.
++ 7 new hooks inside cn.nubia.gamehelpmodule:
+   - PackageUtils.isBlackPackageName(String)        -> false
+   - DbHelper.isPackageCanUseMacro(String)          -> true
+   - DbHelper.macroCanUse()                         -> true
+   - DbHelper.getSpeedModeValue()                   -> true
+   - GameHelperApplication.isInterceptRemoteCall()  -> false
+   - MacroSwitch.isMacroEnable()                    -> true
+   - GameMotionHelperManager.isMacroEnable()        -> true
++ 4 new gate hooks in GameSpace:
+   - TgkHelper.getTgkMainSwState(ContentResolver,String) -> true  (per-game "grey" gate)
+   - TgkHelper.isDefaultTgkEnableGame(String)            -> true
+   - PluginConfig.getBlackList(Context,String)           -> empty
+   - PluginConfig.isPluginEnable(Context,String,String,Z)-> true
++ 3 new macro gate hooks in plugintrigger / keymapcenter:
+   - PluginsController.isMacroEnable(String)             -> true
+   - BlacklistUtils.isDisableMacro(String)               -> false  (PUBG / DFM / KiHan)
+   - BlacklistUtils.isDisableStopwatch(String)           -> false
+   - OneKeyLinkHelper.isMacroEnable(Context,String)      -> true
+   - PolicyManager.getLegalRangeValue(J,J,J)             -> args[0] (1 s interval allowed)
++ Rapid Fire speed is now a slider (rf_mult 1.0x - 5.0x, default 2.0x) instead of 2x switch
+= Fixed ART VerifyError in $108 / $112 / $114 (setBooleanField was given a Boolean object)
+= Fixed $106 (void method called setResult), $109 (getTgkLinkCaseState 5 params, not 6)
+= Removed dead PackageUtils hooks (class does not exist in GameSpace anymore)
+= Fixed $10 EditPolicyView (seekbar progress now set too, values were read back on save)
+= Preference switches are real again (they were compiled to constant true)
+= Fixed Rapid Fire log crash in $7
 ```
 
 ---
