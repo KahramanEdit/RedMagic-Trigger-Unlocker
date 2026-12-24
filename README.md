@@ -8,7 +8,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
-[![Version](https://img.shields.io/badge/Version-1.5.6-8A2BE2?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.5.7-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -37,18 +37,21 @@ Every feature is toggled individually. A **Notlar (Notes)** screen documents eve
 
 ## 🔄 Version
 
-**Version:** `1.5.6 — Fix whitelist hooks`
+**Version:** `1.5.7 — Back to v1.5.2 hook set`
 
-### Release Notes (v1.5.6)
+### Release Notes (v1.5.7)
 
 ```text
-- ROOT CAUSE: G330/G331 emptied the plugin whitelist/blacklist, so
-  isPluginEnable(ctx,plugin,pkg) returned true for EVERY package ->
-  Hunt / AI Trigger / Free screen were stuck ON (the 3 test switches were not the cause)
-- G331 getBlackList -> empty : REMOVED
-- G330 getWhiteList : now conditional, empty ONLY for plugin "ai_tip" (Tactical coach)
-- kept: G328 ShaderDataMgr, G329 GameRatioDataMgr, test switches t303/t326/t327 (OFF)
-= 52 classes pass ART -Xverify:all; HookMain$331 deleted
+- Reverted to the v1.5.2 hook set: all five plugin-gate hooks removed
+    G303 gamelauncher PluginConfig.isPluginEnable
+    G326 gameassist   PluginConfig.isPluginEnable(Context,String)
+    G327 gameassist   PluginConfig.isPluginEnable(Context,String,String)
+    G328 ShaderDataMgr.isCurPkgEnable
+    G329 GameRatioDataMgr.isEnable(String)
+- G330 getWhiteList / G331 getBlackList also removed
+- test switches t303/t326/t327 + TEST section removed from the UI
+= kept: v1.5.2 set (40 hook calls), HEDEFLERİ DURDUR button, new UI, rf_mult slider
+= 46 classes pass ART -Xverify:all
 ```
 
 ---
