@@ -8,7 +8,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
-[![Version](https://img.shields.io/badge/Version-1.5.2-8A2BE2?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.5.3-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -37,20 +37,23 @@ Every feature is toggled individually. A **Notlar (Notes)** screen documents eve
 
 ## 🔄 Version
 
-**Version:** `1.5.2 — Fix plugins stuck on`
+**Version:** `1.5.3 — Plugin list restored`
 
-### Release Notes (v1.5.2)
+### Release Notes (v1.5.3)
 
 ```text
-- FIX: plugin gate hooks forced GameAssist / GameSpace plugins always ON
-       (Hunt, AI Trigger, Free screen could not be switched off)
-  removed: G326/G327 gameassist PluginConfig.isPluginEnable -> true
-           G328 ShaderDataMgr.isCurPkgEnable -> true
-           G329 GameRatioDataMgr.isEnable(String) -> true
-           G303 gamelauncher PluginConfig.isPluginEnable -> true
-  removed classes: HookMain$303, $326, $327, $328, $329
-= KEPT: G302 PluginConfig.getBlackList -> empty (blacklist restriction stays off)
-= hooks 45 -> 40, 45 classes pass ART -Xverify:all
+- KEPT REMOVED (they forced Hunt / AI Trigger / Free screen always ON):
+    G303 gamelauncher PluginConfig.isPluginEnable
+    G326/G327 gameassist PluginConfig.isPluginEnable
++ RE-ADDED:
+    G328 ShaderDataMgr.isCurPkgEnable()      -> true
+    G329 GameRatioDataMgr.isEnable(String)   -> true
++ NEW: restored plugins hidden by per-game whitelist
+    G330 gameassist PluginConfig.getWhiteList(Context,String) -> empty array
+    G331 gameassist PluginConfig.getBlackList(Context,String) -> empty array
+  (Tactical coach ai_tip was whitelisted only for com.tencent.ig / freefiremax / freefireth / mobile.legends)
+= user toggles work again: isPluginEnable(Context,String) is no longer hooked
+= 49 classes pass ART -Xverify:all
 ```
 
 ---
