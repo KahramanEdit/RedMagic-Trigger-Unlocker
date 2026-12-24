@@ -8,7 +8,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
-[![Version](https://img.shields.io/badge/Version-1.5.4-8A2BE2?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.5.5-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -37,21 +37,18 @@ Every feature is toggled individually. A **Notlar (Notes)** screen documents eve
 
 ## 🔄 Version
 
-**Version:** `1.5.4 — 3 gate hooks testable`
+**Version:** `1.5.5 — Stop targets button`
 
-### Release Notes (v1.5.4)
+### Release Notes (v1.5.5)
 
 ```text
-+ The 3 remaining plugin-gate hooks are back, but OFF by default and toggleable in the app
-  ("TEST · EKLENTİ KAPILARI"):
-    G303 gamelauncher PluginConfig.isPluginEnable(Context,String,String,Z)  pref t303
-    G326 gameassist   PluginConfig.isPluginEnable(Context,String)            pref t326
-    G327 gameassist   PluginConfig.isPluginEnable(Context,String,String)     pref t327
-  ON  -> hook returns true
-  OFF -> original method runs (default)
-+ Still active from v1.5.3: G328 ShaderDataMgr.isCurPkgEnable, G329 GameRatioDataMgr.isEnable,
-  G330 getWhiteList -> empty, G331 getBlackList -> empty
-= 52 classes pass ART -Xverify:all
++ New "HEDEFLERİ DURDUR" button at the top of the app
+  kills the five target packages with root:
+    cn.nubia.gamelauncher  cn.nubia.gameassist  cn.nubia.keymapcenter
+    com.zte.game.plugintrigger  cn.nubia.gamehelpmodule
+  (killall -9 + ps|kill -9 fallback; Toast with result)
+  Needed because `am force-stop` returns "Failed transaction" on this device
+= 53 classes pass ART -Xverify:all   (new class: StopL)
 ```
 
 ---
