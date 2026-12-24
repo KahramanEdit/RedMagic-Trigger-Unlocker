@@ -8,7 +8,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
-[![Version](https://img.shields.io/badge/Version-1.5.5-8A2BE2?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.5.6-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -37,18 +37,18 @@ Every feature is toggled individually. A **Notlar (Notes)** screen documents eve
 
 ## 🔄 Version
 
-**Version:** `1.5.5 — Stop targets button`
+**Version:** `1.5.6 — Fix whitelist hooks`
 
-### Release Notes (v1.5.5)
+### Release Notes (v1.5.6)
 
 ```text
-+ New "HEDEFLERİ DURDUR" button at the top of the app
-  kills the five target packages with root:
-    cn.nubia.gamelauncher  cn.nubia.gameassist  cn.nubia.keymapcenter
-    com.zte.game.plugintrigger  cn.nubia.gamehelpmodule
-  (killall -9 + ps|kill -9 fallback; Toast with result)
-  Needed because `am force-stop` returns "Failed transaction" on this device
-= 53 classes pass ART -Xverify:all   (new class: StopL)
+- ROOT CAUSE: G330/G331 emptied the plugin whitelist/blacklist, so
+  isPluginEnable(ctx,plugin,pkg) returned true for EVERY package ->
+  Hunt / AI Trigger / Free screen were stuck ON (the 3 test switches were not the cause)
+- G331 getBlackList -> empty : REMOVED
+- G330 getWhiteList : now conditional, empty ONLY for plugin "ai_tip" (Tactical coach)
+- kept: G328 ShaderDataMgr, G329 GameRatioDataMgr, test switches t303/t326/t327 (OFF)
+= 52 classes pass ART -Xverify:all; HookMain$331 deleted
 ```
 
 ---
