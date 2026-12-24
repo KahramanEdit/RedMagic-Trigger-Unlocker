@@ -8,7 +8,7 @@
 [![Device](https://img.shields.io/badge/Device-RedMagic%2011%20Pro%20(NX809J)-FF6C37?style=for-the-badge&logo=qualcomm&logoColor=white)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20%2F%20Working-brightgreen?style=for-the-badge)](#)
 [![Stack](https://img.shields.io/badge/Stack-LSPosed%20%2B%20Xposed-blueviolet?style=for-the-badge)](#context)
-[![Version](https://img.shields.io/badge/Version-1.5.1-8A2BE2?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.5.2-8A2BE2?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/Author-Clenix%20%2F%20Kahraman-111827?style=for-the-badge)](https://github.com/KahramanEdit)
 
 </div>
@@ -37,37 +37,21 @@ Every feature is toggled individually. A **Notlar (Notes)** screen documents eve
 
 ## 🔄 Version
 
-**Version:** `1.5.1 — Deeper Gates + New UI (hook cleanup)`
+**Version:** `1.5.2 — Fix plugins stuck on`
 
-### Release Notes (v1.5.1)
-
-```text
-+ Cleanup only — no behaviour change
-- removed duplicate hook blocks in hookTgkDisable ($5, $6, $106, $107, $108, $112)
-- removed the second hookTgkDisableOptReturnZero call in handleLoadPackage (cond_4b)
-- deleted unused callback classes HookMain$5/$6/$106/$107/$108/$112
-- hook calls: 51 -> 45, no duplicate targets
-= verified: 45 hook signatures vs device dex dumps (all OK), 50 classes pass ART -Xverify:all
-```
-
-<details><summary>v1.5.0 notes</summary>
+### Release Notes (v1.5.2)
 
 ```text
-+ 9 new gate hooks
-   - GameSpace: PerformanceUtils.isSupportGyroSen(Context)        -> true
-   - GameSpace: GameWhiteList.isSupportGame(String)               -> true  (aim helper whitelist)
-   - GameSpace: CustomPerfProfileManager.getIdleSerial()          -> free serial up to 63
-   - system_server: LcdTouchCtrl.hasGyroSenFun(String)            -> true  (gyro slider in every game)
-   - plugintrigger: EditPolicyView$3.onClick                      -> action limit (2) removed
-   - gamehelpmodule: PageViewAdapter.onClick                      -> macro select limit (4) removed
-   - gameassist: PluginConfig.isPluginEnable(Context,String[,String]) -> true
-   - gameassist: ShaderDataMgr.isCurPkgEnable()                   -> true
-   - gameassist: GameRatioDataMgr.isEnable(String)                -> true
-+ Rapid Fire multiplier slider (rf_mult, 1.0x - 5.0x)
-+ New modern dark UI (cards, section headers, custom rows)
+- FIX: plugin gate hooks forced GameAssist / GameSpace plugins always ON
+       (Hunt, AI Trigger, Free screen could not be switched off)
+  removed: G326/G327 gameassist PluginConfig.isPluginEnable -> true
+           G328 ShaderDataMgr.isCurPkgEnable -> true
+           G329 GameRatioDataMgr.isEnable(String) -> true
+           G303 gamelauncher PluginConfig.isPluginEnable -> true
+  removed classes: HookMain$303, $326, $327, $328, $329
+= KEPT: G302 PluginConfig.getBlackList -> empty (blacklist restriction stays off)
+= hooks 45 -> 40, 45 classes pass ART -Xverify:all
 ```
-
-</details>
 
 ---
 
